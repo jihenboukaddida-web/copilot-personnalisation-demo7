@@ -1,45 +1,87 @@
-# Customize Your GitHub Copilot Experience
+# Personnaliser GitHub Copilot avec les fichiers .md
 
-_Customize GitHub Copilot's behavior with custom instructions, prompts, and custom agents for your specific development workflows._
+Dépôt d'entraînement de la formation **GitHub Copilot (GH-300)**.
+Il reprend l'exercice officiel GitHub Skills [« Customize your GitHub Copilot experience »](https://github.com/skills/customize-your-github-copilot-experience) (licence MIT, voir `LICENSE`) : un petit site d'enseignant qui publie des devoirs de programmation.
 
-## Welcome
+## Deux branches
 
-- **Who is this for**: Developers and educators who want to tailor Copilot's behavior to their specific workflows
-- **What you'll learn**: How to set up custom instructions, agent skills, and custom agents to make Copilot more effective for your specific use cases
-- **What you'll build**: A customized Copilot setup with instructions, agent skills, and custom agents that automatically generate consistent pieces of code following your project standards
-- **Prerequisites**: [Getting Started with GitHub Copilot](https://github.com/skills/getting-started-with-github-copilot) exercise
-- **How long**: This exercise takes less than 30 minutes to complete.
+| Branche | Contenu | Pour quoi faire |
+|---|---|---|
+| `main` | Les fichiers de personnalisation **déjà créés** | Refaire la démo vue en formation |
+| `exercice` | Le projet **sans** ces fichiers | Les créer vous-même, étape par étape |
 
-In this exercise, you will:
+## Prérequis
 
-1. Set up repository-wide custom instructions to provide Copilot the essential project context
-1. Create targeted custom instructions for specific file types and directories
-1. Create agent skills for automating common tasks like homework assignments
-1. Configure custom agents for specialized workflows
+- VS Code à jour avec GitHub Copilot, connecté à votre compte
+- Node.js (le skill lance deux petits scripts)
+- Optionnel : l'extension **Live Preview** pour afficher le site
 
-### How to start this exercise
+## Mise en place
 
-Simply copy the exercise to your account, then give your favorite Octocat (Mona) **about 20 seconds** to prepare the first lesson, then **refresh the page**.
+```bash
+git clone <URL-DU-DEPOT>
+cd <nom-du-dossier>
+code .
+```
 
-[![](https://img.shields.io/badge/Copy%20Exercise-%E2%86%92-1f883d?style=for-the-badge&logo=github&labelColor=197935)](https://github.com/new?template_owner=skills&template_name=customize-your-github-copilot-experience&owner=%40me&name=skills-customize-your-github-copilot-experience&description=Exercise:+Customize+Your+GitHub+Copilot+Experience&visibility=public)
+Dans Copilot Chat : session **Copilot**, mode **Agent**, permissions **Manual** (vous validez chaque action).
 
-<details>
-<summary>Having trouble? 🤷</summary><br/>
+## Ce que contient la branche `main`
 
-When copying the exercise, we recommend the following settings:
+| Fichier | Rôle | Quand il agit |
+|---|---|---|
+| `AGENTS.md` | La notice du projet : objectif, structure, règles | À chaque requête |
+| `.github/instructions/assignments.instructions.md` | Règles ciblées sur les devoirs (`applyTo: "assignments/**/*.md"`) | Quand on travaille sur un fichier qui correspond |
+| `.github/skills/new-assignment/` | Une procédure réutilisable, avec ses scripts | Quand la demande correspond, ou avec `/new-assignment` |
+| `.github/agents/assignment-brainstorming.agent.md` | Un agent spécialisé dans la recherche d'idées | Quand vous le choisissez dans la liste |
 
-- For owner, choose your personal account or an organization to host the repository.
+Attention à la casse : `AGENTS.md` et `SKILL.md` s'écrivent en majuscules.
 
-- We recommend creating a public repository, since private repositories will use Actions minutes.
+## Les 4 étapes
 
-If the exercise isn't ready in 20 seconds, please check the [Actions](../../actions) tab.
+**0. Voir ce que Copilot a trouvé** — `Ctrl+Shift+P` › **Chat: Open Customizations**.
 
-- Check to see if a job is running. Sometimes it simply takes a bit longer.
+**1. AGENTS.md** — nouveau chat :
+```text
+Briefly explain this project to me
+```
+À observer : la réponse se termine par « — Vérifié avec AGENTS.md » et le fichier apparaît dans **References**.
 
-- If the page shows a failed job, please submit an issue. Nice, you found a bug! 🐛
+**2. Instructions ciblées** — ouvrez `assignments/games-in-python/README.md`, puis :
+```text
+Update this assignment file to follow the project standards and template structure
+```
+À observer : le fichier est réorganisé selon `templates/assignment-template.md`, et `assignments.instructions.md` apparaît dans References. Relisez le diff avant d'accepter.
 
-</details>
+**3. Le skill** — nouveau chat :
+```text
+/new-assignment Data Structures in Python - lists, dictionaries, sets, and tuples
+```
+Autorisez l'exécution du script Node quand Copilot le demande.
+À observer : un nouveau dossier dans `assignments/`, et `config.json` mis à jour par le script.
 
----
+**4. L'agent** — nouveau chat, choisissez **Assignment Brainstorming** dans la liste des agents :
+```text
+What should I teach next?
+```
+À observer : il analyse les devoirs existants, recommande un sujet et ne modifie aucun fichier.
 
-&copy; 2025 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
+## Revenir à l'état de départ
+
+```bash
+git checkout . && git clean -fd
+```
+(Supprime vos modifications et les fichiers créés pendant l'essai.)
+
+## Branche `exercice` : créer les fichiers vous-même
+
+```bash
+git checkout exercice
+```
+Suivez les étapes 1 à 4 de l'[exercice officiel](https://github.com/skills/customize-your-github-copilot-experience) (dossier `.github/steps`), en travaillant directement dans votre clone. À l'étape 1, vous pouvez créer `AGENTS.md` à la racine au lieu de `.github/copilot-instructions.md` : un seul des deux suffit.
+
+## À retenir
+
+- Une consigne oriente Copilot, elle ne garantit rien : relisez toujours le résultat.
+- Ces fichiers sont du code d'équipe : versionnés, relus en pull request.
+- Commencez par un seul fichier d'instructions, court. Ajoutez un skill ou un agent quand vous répétez la même demande.
